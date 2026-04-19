@@ -1,0 +1,612 @@
+{
+  "info": {
+    "name": "Fantasy Cricket Engine",
+    "description": "Run folders in order 1 → 9. Token and IDs are auto-saved via test scripts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "match_id", "value": "" },
+    { "key": "contest_id", "value": "" },
+    { "key": "player_ind_1",  "value": "" },
+    { "key": "player_ind_2",  "value": "" },
+    { "key": "player_ind_3",  "value": "" },
+    { "key": "player_ind_4",  "value": "" },
+    { "key": "player_ind_5",  "value": "" },
+    { "key": "player_ind_6",  "value": "" },
+    { "key": "player_ind_7",  "value": "" },
+    { "key": "player_ind_8",  "value": "" },
+    { "key": "player_ind_9",  "value": "" },
+    { "key": "player_ind_10", "value": "" },
+    { "key": "player_ind_11", "value": "" },
+    { "key": "player_aus_1",  "value": "" },
+    { "key": "player_aus_2",  "value": "" },
+    { "key": "player_aus_3",  "value": "" },
+    { "key": "player_aus_4",  "value": "" },
+    { "key": "player_aus_5",  "value": "" },
+    { "key": "player_aus_6",  "value": "" },
+    { "key": "player_aus_7",  "value": "" },
+    { "key": "player_aus_8",  "value": "" },
+    { "key": "player_aus_9",  "value": "" },
+    { "key": "player_aus_10", "value": "" },
+    { "key": "player_aus_11", "value": "" }
+  ],
+  "item": [
+
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/users/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Login (saves token)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/users/login",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "testuser", "type": "text" },
+                { "key": "password", "value": "password123", "type": "text" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('token', pm.response.json().access_token);",
+                  "    console.log('Token saved');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/users/me"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "2. Wallet",
+      "item": [
+        {
+          "name": "Get Wallet",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/wallet" }
+        },
+        {
+          "name": "Add Funds (1000)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/wallet/add-funds",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"1000.00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          }
+        },
+        {
+          "name": "Get Transactions",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/wallet/transactions" }
+        }
+      ]
+    },
+
+    {
+      "name": "3. Players - India XI",
+      "item": [
+        {
+          "name": "Rohit Sharma (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rohit Sharma\",\n  \"team\": \"India\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 9.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_1', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Virat Kohli (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Virat Kohli\",\n  \"team\": \"India\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 10.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_2', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Shubman Gill (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Shubman Gill\",\n  \"team\": \"India\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 8.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_3', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Suryakumar Yadav (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Suryakumar Yadav\",\n  \"team\": \"India\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_4', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "KL Rahul (WK)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"KL Rahul\",\n  \"team\": \"India\",\n  \"role\": \"WICKET_KEEPER\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_5', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Hardik Pandya (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Hardik Pandya\",\n  \"team\": \"India\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_6', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Ravindra Jadeja (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ravindra Jadeja\",\n  \"team\": \"India\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 9.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_7', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Axar Patel (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Axar Patel\",\n  \"team\": \"India\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 8.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_8', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Jasprit Bumrah (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jasprit Bumrah\",\n  \"team\": \"India\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 9.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_9', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Mohammed Shami (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mohammed Shami\",\n  \"team\": \"India\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 8.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_10', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Kuldeep Yadav (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Kuldeep Yadav\",\n  \"team\": \"India\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 8.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_ind_11', pm.response.json().id);"] } }]
+        }
+      ]
+    },
+
+    {
+      "name": "4. Players - Australia XI",
+      "item": [
+        {
+          "name": "David Warner (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"David Warner\",\n  \"team\": \"Australia\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_1', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Travis Head (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Travis Head\",\n  \"team\": \"Australia\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 8.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_2', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Steve Smith (BAT)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Steve Smith\",\n  \"team\": \"Australia\",\n  \"role\": \"BATSMAN\",\n  \"credit_value\": 9.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_3', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Glenn Maxwell (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Glenn Maxwell\",\n  \"team\": \"Australia\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_4', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Mitchell Marsh (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mitchell Marsh\",\n  \"team\": \"Australia\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 8.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_5', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Alex Carey (WK)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alex Carey\",\n  \"team\": \"Australia\",\n  \"role\": \"WICKET_KEEPER\",\n  \"credit_value\": 8.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_6', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Cameron Green (AR)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cameron Green\",\n  \"team\": \"Australia\",\n  \"role\": \"ALL_ROUNDER\",\n  \"credit_value\": 8.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_7', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Pat Cummins (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pat Cummins\",\n  \"team\": \"Australia\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_8', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Mitchell Starc (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mitchell Starc\",\n  \"team\": \"Australia\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 9.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_9', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Josh Hazlewood (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Josh Hazlewood\",\n  \"team\": \"Australia\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 8.5\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_10', pm.response.json().id);"] } }]
+        },
+        {
+          "name": "Adam Zampa (BOWL)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/api/v1/matches/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Adam Zampa\",\n  \"team\": \"Australia\",\n  \"role\": \"BOWLER\",\n  \"credit_value\": 8.0\n}", "options": { "raw": { "language": "json" } } }
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('player_aus_11', pm.response.json().id);"] } }]
+        }
+      ]
+    },
+
+    {
+      "name": "5. Match Setup",
+      "item": [
+        {
+          "name": "Create Match (saves match_id)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/matches",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"India vs Australia - T20 World Cup Final\",\n  \"team_a\": \"India\",\n  \"team_b\": \"Australia\",\n  \"start_time\": \"2026-04-10T14:00:00\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('match_id', pm.response.json().id);",
+                  "    console.log('Match ID saved: ' + pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add All 22 Players to Match",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/matches/{{match_id}}/players",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"player_ids\": {{all_player_ids}}\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const ids = [",
+                  "  pm.collectionVariables.get('player_ind_1'),",
+                  "  pm.collectionVariables.get('player_ind_2'),",
+                  "  pm.collectionVariables.get('player_ind_3'),",
+                  "  pm.collectionVariables.get('player_ind_4'),",
+                  "  pm.collectionVariables.get('player_ind_5'),",
+                  "  pm.collectionVariables.get('player_ind_6'),",
+                  "  pm.collectionVariables.get('player_ind_7'),",
+                  "  pm.collectionVariables.get('player_ind_8'),",
+                  "  pm.collectionVariables.get('player_ind_9'),",
+                  "  pm.collectionVariables.get('player_ind_10'),",
+                  "  pm.collectionVariables.get('player_ind_11'),",
+                  "  pm.collectionVariables.get('player_aus_1'),",
+                  "  pm.collectionVariables.get('player_aus_2'),",
+                  "  pm.collectionVariables.get('player_aus_3'),",
+                  "  pm.collectionVariables.get('player_aus_4'),",
+                  "  pm.collectionVariables.get('player_aus_5'),",
+                  "  pm.collectionVariables.get('player_aus_6'),",
+                  "  pm.collectionVariables.get('player_aus_7'),",
+                  "  pm.collectionVariables.get('player_aus_8'),",
+                  "  pm.collectionVariables.get('player_aus_9'),",
+                  "  pm.collectionVariables.get('player_aus_10'),",
+                  "  pm.collectionVariables.get('player_aus_11')",
+                  "];",
+                  "pm.collectionVariables.set('all_player_ids', JSON.stringify(ids));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Match Players",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/matches/{{match_id}}/players"
+          }
+        },
+        {
+          "name": "List All Matches",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/matches"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "6. Contest",
+      "item": [
+        {
+          "name": "Create Contest (saves contest_id)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/contests",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"match_id\": \"{{match_id}}\",\n  \"title\": \"Mega Contest - IND vs AUS\",\n  \"entry_fee\": \"49.00\",\n  \"total_slots\": 100,\n  \"prize_pool\": \"4000.00\",\n  \"prize_slabs\": [\n    { \"rank_from\": 1, \"rank_to\": 1,  \"prize_amount\": \"2000.00\" },\n    { \"rank_from\": 2, \"rank_to\": 2,  \"prize_amount\": \"1000.00\" },\n    { \"rank_from\": 3, \"rank_to\": 5,  \"prize_amount\": \"500.00\"  },\n    { \"rank_from\": 6, \"rank_to\": 10, \"prize_amount\": \"100.00\"  }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('contest_id', pm.response.json().id);",
+                  "    console.log('Contest ID saved: ' + pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Contest Details",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/contests/{{contest_id}}"
+          }
+        },
+        {
+          "name": "List Contests for Match",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/contests?match_id={{match_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "contests"],
+              "query": [{ "key": "match_id", "value": "{{match_id}}" }]
+            }
+          }
+        },
+        {
+          "name": "Join Contest (deducts wallet)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/contests/{{contest_id}}/join",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+        {
+          "name": "Submit Team (11 players, 1 C, 1 VC)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/contests/{{contest_id}}/team",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"players\": {{team_players_json}}\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Team: 6 India + 5 Australia = 11 players",
+                  "// Rohit Sharma = Captain | Virat Kohli = Vice-Captain",
+                  "const team = [",
+                  "  { player_id: pm.collectionVariables.get('player_ind_1'), is_captain: true,  is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_ind_2'), is_captain: false, is_vice_captain: true  },",
+                  "  { player_id: pm.collectionVariables.get('player_ind_3'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_ind_5'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_ind_6'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_ind_9'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_aus_1'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_aus_3'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_aus_4'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_aus_8'), is_captain: false, is_vice_captain: false },",
+                  "  { player_id: pm.collectionVariables.get('player_aus_9'), is_captain: false, is_vice_captain: false }",
+                  "];",
+                  "pm.collectionVariables.set('team_players_json', JSON.stringify(team));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My Contest Entries",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/contests/my/entries"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "7. Leaderboard",
+      "item": [
+        {
+          "name": "Get Leaderboard Snapshot",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/leaderboard/{{contest_id}}"
+          }
+        },
+        {
+          "name": "Live Leaderboard (SSE stream)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/leaderboard/{{contest_id}}/live",
+            "header": [{ "key": "Accept", "value": "text/event-stream" }]
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "8. Simulation",
+      "item": [
+        {
+          "name": "Start Match Simulation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/matches/{{match_id}}/simulate",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+        {
+          "name": "Get Live Player Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/matches/{{match_id}}/stats"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "9. Prizes",
+      "item": [
+        {
+          "name": "Get Prize Slabs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/prizes/{{contest_id}}/slabs"
+          }
+        },
+        {
+          "name": "Distribute Prizes (after match completes)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/prizes/{{contest_id}}/distribute",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" }
+          }
+        },
+        {
+          "name": "Check Wallet After Prize",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/wallet"
+          }
+        },
+        {
+          "name": "Check Transactions After Prize",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/wallet/transactions"
+          }
+        }
+      ]
+    }
+
+  ]
+}
